@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}ToDo List{% endblock %}
+
+{% block content %}
+<h1>My ToDo List</h1>
+
+<div style="margin-bottom: 20px;">
+    <a href="{% url 'task-create' %}" class="btn">+ Add New Task</a>
+</div>
+
+<div style="margin-bottom: 20px;">
+    <a href="{% url 'task-list' %}" style="margin-right: 10px;">All</a>
+    <a href="{% url 'task-list' %}?filter=pending" style="margin-right: 10px;">Pending</a>
+    <a href="{% url 'task-list' %}?filter=completed">Completed</a>
+</div>
+
+{% if tasks %}
+    <div style="margin-top: 20px;">
+        {% for task in tasks %}
+        <div style="border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 4px; {% if task.completed %}background-color: #f0f0f0;{% endif %}">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div style="flex: 1;">
+                    <h3 {% if task.completed %}style="text-decoration: line-through; color: #999;"{% endif %}>
+                        {{ task.title }}
+                    </h3>
+                    {% if task.description %}
+                    <p style="color: #666; margin-top: 5px;">{{ task.description }}</p>
+                    {% endif %}
+                    <div style="margin-top: 10px; font-size: 0.9em; color: #888;">
+                        <span style="margin-right: 15px;">Priority: <strong>{{ task.get_priority_display }}</strong></span>
+                        {% if task.due_date %}
+                        <span>Due: {{ task.due_date|date:"M d, Y" }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <a href="{% url 'task-toggle' task.pk %}" class="btn btn-success" style="padding: 5px 10px; font-size: 0.9em;">
+                        {% if task.completed %}Undo{% else %}Complete{% endif %}
+                    </a>
+                    <a href="{% url 'task-update' task.pk %}" class="btn" style="padding: 5px 10px; font-size: 0.9em;">Edit</a>
+                    <a href="{% url 'task-delete' task.pk %}" class="btn btn-danger" style="padding: 5px 10px; font-size: 0.9em;">Delete</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p style="color: #999; text-align: center; margin-top: 40px;">No tasks found. Add your first task!</p>
+{% endif %}
+{% endblock %}
